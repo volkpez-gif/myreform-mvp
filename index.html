@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Myreform · Solicitudes</title>
-<meta name="claude:search" content="MVP de Myreform, una app de presupuestos para profesionales de la reforma. Muestra las solicitudes de presupuesto que han entrado por WhatsApp, nota de voz o correo, con el mensaje original del cliente al lado del presupuesto que la app ha entendido, por partidas y gremios, y un botón para corregirlo. También pide precio a los otros gremios con un mensaje listo para WhatsApp, apunta lo que contestan y guarda una tarifa propia que usa la IA. Cabecera azul de plano de obra con acentos amarillos, como una bandeja de entrada o un CRM de presupuestos.">
+<meta name="claude:search" content="MVP de Myreform, una app de presupuestos para profesionales de la reforma. Muestra las solicitudes de presupuesto que han entrado por WhatsApp, nota de voz o correo, con el mensaje original del cliente al lado del presupuesto que la app ha entendido, por partidas y gremios, y un botón para corregirlo. También pide precio a los otros gremios con un mensaje listo para WhatsApp, apunta lo que contestan y guarda una tarifa propia que usa la IA. Genera el presupuesto para el cliente con los datos de la empresa y lo descarga en PDF. Cabecera azul de plano de obra con acentos amarillos, como una bandeja de entrada o un CRM de presupuestos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,14 @@ tr.gr td:first-child{border-radius:8px 0 0 8px}tr.gr td:last-child{border-radius
 .gact{display:inline-flex;gap:12px;align-items:center;margin-left:10px;font-weight:400;flex-wrap:wrap}.gact small{color:var(--soft);font-size:12.5px}.gact .lnk{min-height:30px;padding:2px 0;font-size:13.5px}
 .trow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:6px}.trow input{min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px;width:100%}
 .gprice{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px}.gprice input{min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px;width:100%}
+.paper{background:#fff;color:#15171c;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:14px}
+.paper .ph{background:#1d46c8;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:5px solid #ffd23f}
+.paper .ph b{font:800 20px Archivo,sans-serif;display:block}.paper .ph small{color:#dbe3ff;font-size:12.5px}.paper .ph .r{text-align:right}
+.paper .pb{padding:16px 20px}.paper dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}.paper dt{font-weight:700}.paper dd{margin:0}
+.paper th{color:#5b6070;border-bottom:2px solid #15171c}.paper td{border-bottom:1px solid #e7e8ee}.paper tr.gr td{background:#f6f7fb}
+.paper .tt{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 0 auto;max-width:280px}.paper .tt .big{background:#ffd23f;font:800 18px Archivo;padding:4px 8px}
+.paper .nt{color:#5b6070;font-size:12.5px;margin-top:14px}.paper .nt p{margin:0 0 4px}
+dialog.wide{max-width:820px}
 .lnk{background:none;border:0;padding:6px 0;color:var(--blue2);font-weight:600;text-decoration:underline;min-height:36px}
 .ed input,.ed select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px}
 .ed td{padding:4px 4px 4px 0;border:0}
@@ -132,7 +140,7 @@ dialog::backdrop{background:rgba(10,20,60,.55)}
   <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,3 31,10 17,17 3,10" fill="#ffd23f"/><polygon points="3,10 17,17 17,31 3,24" fill="#c9cfdd"/><polygon points="31,10 17,17 17,31 31,24" fill="#93a0c4"/></svg>Myreform</div>
   <span class="sp"></span>
   <span class="me" id="me"></span>
-  <button class="btn" id="tarifaBtn" hidden>Mi tarifa</button>
+  <button class="btn" id="tarifaBtn" hidden>Mi empresa y tarifa</button>
   <button class="btn y" id="nueva" hidden>+ Nueva solicitud</button>
  </div>
  <div class="top">
@@ -159,8 +167,9 @@ dialog::backdrop{background:rgba(10,20,60,.55)}
 </div>
 <p class="note">Datos de ejemplo para la demo del concurso: clientes, direcciones y precios son inventados pero realistas.</p>
 
+<dialog id="pdlg" class="wide"><div class="dlg"><div id="pbody"></div><div class="acts" style="margin-top:14px"><button class="btn y" type="button" id="pdf" hidden>Descargar PDF</button><button class="btn" type="button" id="pcopy">Copiar para WhatsApp</button><button class="btn g" type="button" id="pclose">Cerrar</button></div><p class="msg" id="pmsg"></p></div></dialog>
 <dialog id="gdlg"><div class="dlg" id="gbody"></div></dialog>
-<dialog id="tdlg"><div class="dlg"><h2>Mi tarifa</h2><p class="msg" id="tnote" style="margin:0 0 12px"></p><div class="trow edh"><span>Concepto</span><span>Precio €</span><span>Unidad</span><span></span></div><div id="tlist"></div><div class="acts" style="margin-top:8px"><button class="btn" type="button" id="tadd">+ Añadir precio</button></div><div class="acts" style="margin-top:16px"><button class="btn y" type="button" id="tsave">Guardar tarifa</button><button class="btn g" type="button" id="tclose">Cancelar</button></div></div></dialog>
+<dialog id="tdlg"><div class="dlg"><h2>Mi empresa y tarifa</h2><p class="msg" id="tnote" style="margin:0 0 12px"></p><div class="ed" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px"><label class="fld" style="margin:0">Nombre de la empresa<input id="eNom"></label><label class="fld" style="margin:0">CIF<input id="eCif"></label><label class="fld" style="margin:0">Teléfono<input id="eTel" inputmode="tel"></label><label class="fld" style="margin:0">Correo<input id="eMail" inputmode="email"></label></div><p class="lab" style="margin:0 0 6px">Tarifa (sin IVA)</p><div class="trow edh"><span>Concepto</span><span>Precio €</span><span>Unidad</span><span></span></div><div id="tlist"></div><div class="acts" style="margin-top:8px"><button class="btn" type="button" id="tadd">+ Añadir precio</button></div><div class="acts" style="margin-top:16px"><button class="btn y" type="button" id="tsave">Guardar tarifa</button><button class="btn g" type="button" id="tclose">Cancelar</button></div></div></dialog>
 <dialog id="dlg"><form class="dlg" id="nform" method="dialog">
  <h2>Nueva solicitud</h2>
  <label class="fld">Cliente<input id="nCli" placeholder="Nombre del cliente" required></label>
@@ -251,7 +260,7 @@ const drawDetail=()=>{const r=rows.find(x=>x.id===sel);const d=$('detail');
   ${ed?editor():table(r.partidas,true,r)+
   ((r.supuestos||[]).length?`<div class="sup"><h3>Lo que la app ha supuesto</h3><ul>${r.supuestos.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'')+
   (r.corregido?`<div class="fix"><span><span class="k">Corregida a mano:</span> ${num(r.cambios)} ${num(r.cambios)===1?'cambio':'cambios'} sobre lo que entendió la app.</span><button class="lnk" id="tgIa" type="button">${showIa?'Ocultar':'Ver'} lo que entendió la app</button></div>${showIa?`<div style="opacity:.75;margin-top:8px">${table(r.ia)}</div>`:''}`:'')+
-  `<div class="acts" style="margin-top:18px"><button class="btn y" id="edit" type="button" ${w}>Corregir</button>${r.estado==='nueva'?`<button class="btn" id="ok" type="button" ${w}>Dar por bueno</button>`:''}${r.estado!=='enviada'?`<button class="btn b" id="send" type="button" ${w}>Marcar como enviado</button>`:''}<button class="btn g" id="copy" type="button">Copiar para WhatsApp</button></div>`}
+  `<div class="acts" style="margin-top:18px"><button class="btn y" id="edit" type="button" ${w}>Corregir</button>${r.estado==='nueva'?`<button class="btn" id="ok" type="button" ${w}>Dar por bueno</button>`:''}${r.estado!=='enviada'?`<button class="btn b" id="send" type="button" ${w}>Marcar como enviado</button>`:''}<button class="btn" id="prev" type="button">Ver presupuesto para el cliente</button><button class="btn g" id="copy" type="button">Copiar para WhatsApp</button></div>`}
   </section></div>`;
  if(ed)etot()};
 
@@ -273,13 +282,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  if(t.id==='nueva'){$('nform').reset();$('nMsgOut').textContent='';$('dlg').showModal();return}
  if(t.id==='nCancel'){$('dlg').close();return}
  if(t.dataset.src){src=t.dataset.src;sel=null;draft=null;recompute();if(rows.length&&innerWidth>800)sel=rows[0].id;drawAll();return}
- if(t.id==='tarifaBtn'){tdraft=tarifa().map(x=>({...x}));const w=src==='demo'?W.demo:W.mia;$('tnote').textContent=(src==='demo'?'Tarifa de la bandeja de demostración. ':'Tarifa de tu bandeja privada. ')+'La IA usa estos precios al leer cada mensaje nuevo. Son precios de ejemplo estimados: cámbialos por los tuyos.'+(w?'':' Estás en modo prueba: los cambios solo se ven en tu pantalla.');drawTar();$('tdlg').showModal();return}
+ if(t.id==='tarifaBtn'){tdraft=tarifa().map(x=>({...x}));const w=src==='demo'?W.demo:W.mia;$('tnote').textContent=(src==='demo'?'Tarifa de la bandeja de demostración. ':'Tarifa de tu bandeja privada. ')+'La IA usa estos precios al leer cada mensaje nuevo. Son precios de ejemplo estimados: cámbialos por los tuyos.'+(w?'':' Estás en modo prueba: los cambios solo se ven en tu pantalla.');const e=empresa();$('eNom').value=e.nombre;$('eCif').value=e.cif;$('eTel').value=e.telefono;$('eMail').value=e.email;drawTar();$('tdlg').showModal();return}
  if(t.id==='tclose'){$('tdlg').close();return}
  if(t.id==='tadd'){tdraft.push({concepto:'',precio:0,ud:'ud'});drawTar();$('tc'+(tdraft.length-1))?.focus();return}
  if(t.dataset.tdel!=null){tdraft.splice(+t.dataset.tdel,1);drawTar();return}
- if(t.id==='tsave'){const items=tdraft.filter(x=>String(x.concepto).trim()).map(x=>({concepto:String(x.concepto).trim(),precio:num(x.precio),ud:String(x.ud||'ud')}));let ok=false;const w=src==='demo'?W.demo:W.mia;
-  if(w){try{await db.doc(tarPath()).set({items,actualizado:new Date().toISOString()});ok=true}catch(e){if(e&&e.code!=='invalid_argument'){toast('No se ha podido guardar la tarifa.');return}if(src==='demo')W.demo=false;else W.mia=false}}
-  if(!ok)TOV[src]=items;$('tdlg').close();toast(ok?'Tarifa guardada. La IA la usará en las próximas solicitudes.':'Modo prueba: la tarifa solo cambia en tu pantalla.');return}
+ if(t.id==='tsave'){const items=tdraft.filter(x=>String(x.concepto).trim()).map(x=>({concepto:String(x.concepto).trim(),precio:num(x.precio),ud:String(x.ud||'ud')}));const emp={nombre:$('eNom').value.trim()||EDEF.nombre,cif:$('eCif').value.trim(),telefono:$('eTel').value.trim(),email:$('eMail').value.trim()};let ok=false;const w=src==='demo'?W.demo:W.mia;
+  if(w){try{await db.doc(tarPath()).set({items,empresa:emp,actualizado:new Date().toISOString()});ok=true}catch(e){if(e&&e.code!=='invalid_argument'){toast('No se ha podido guardar la tarifa.');return}if(src==='demo')W.demo=false;else W.mia=false}}
+  if(!ok){TOV[src]=items;EOV[src]=emp}$('tdlg').close();toast(ok?'Guardado. La IA usará esta tarifa en las próximas solicitudes.':'Modo prueba: la tarifa solo cambia en tu pantalla.');return}
  if(t.id==='gclose'){$('gdlg').close();return}
  if(t.id==='loadEx'){t.disabled=true;for(const x of D.demo){const {id,...doc}=x;let ok=false;if(W.mia){try{await db.collection(path()).doc(id).set(doc);ok=true}catch(e){W.mia=false}}if(!ok)OV.mia[id]={...x,_new:true}}recompute();sel=rows[0]?.id||null;drawAll();return}
  if(!r)return;
@@ -287,6 +296,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  if(t.dataset.got){openGot(r,t.dataset.got);return}
  if(t.id==='gcopy'){const k=t.dataset.k;try{await navigator.clipboard.writeText($('gtxt').value)}catch{}const pe={...(r.pedidos||{})};pe[k]={...(pe[k]||{}),pedido:new Date().toISOString()};if(await save(r.id,{pedidos:pe})){$('gdlg').close();toast(`Mensaje copiado. Pégalo en el WhatsApp del ${k.toLowerCase()}.`)}return}
  if(t.id==='gsave'){const k=t.dataset.k;const p=(r.partidas||[]).map(x=>({...x}));document.querySelectorAll('#gbody [data-gi]').forEach(el=>{const x=p[+el.dataset.gi];if(x){x.precio=num(el.value);x.origen='recibido'}});const pe={...(r.pedidos||{})};pe[k]={...(pe[k]||{}),recibido:new Date().toISOString()};if(await save(r.id,{partidas:p,pedidos:pe})){$('gdlg').close();toast(`Precios del ${k.toLowerCase()} apuntados.`)}return}
+ if(t.id==='prev'){$('pbody').innerHTML=paper(r);$('pmsg').textContent='';$('pdf').hidden=!dl;$('pdlg').showModal();return}
+ if(t.id==='pclose'){$('pdlg').close();return}
+ if(t.id==='pcopy'){try{await navigator.clipboard.writeText(summary(r));toast('Presupuesto copiado. Pégalo en el WhatsApp del cliente.')}catch{toast('No se ha podido copiar en esta vista.')}return}
+ if(t.id==='pdf'){t.disabled=true;$('pmsg').className='msg';$('pmsg').textContent='Preparando el PDF…';
+  try{const J=await loadPdf();const d=BUILD(J,{...r,_fecha:today()},empresa(),pnum(r),v=>eur.format(v));const fn=`Presupuesto ${pnum(r)} ${r.cliente}.pdf`;
+   await dl.save({filename:fn,data:new Blob([d.output('arraybuffer')],{type:'application/pdf'})});$('pmsg').textContent='PDF listo.'}
+  catch(e){$('pmsg').className='msg err';$('pmsg').textContent=e&&e.code?'No se ha guardado el PDF.':'No se ha podido preparar el PDF. Inténtalo de nuevo.'}
+  t.disabled=false;return}
  if(t.id==='tgIa'){showIa=!showIa;drawDetail();return}
  if(t.id==='edit'){draft={id:r.id,partidas:(r.partidas||[]).map(x=>({...x})),supuestos:[...(r.supuestos||[])]};drawDetail();snap();return}
  if(t.id==='cancel'){draft=null;drawDetail();snap();return}
@@ -311,7 +328,47 @@ Tarifa de la empresa (sin IVA), úsala siempre que encaje:
 Si falta una medida, supón la habitual (baño 5 m² de suelo, paredes de 2,5 m) y apúntalo en supuestos. Responde en español.
 `;
 const TDEF=[['Demolición de baño',450,'pa'],['Retirada de escombros',180,'pa'],['Alicatado de pared',38,'m²'],['Solado',35,'m²'],['Plato de ducha de resina colocado',380,'ud'],['Mampara de ducha',320,'ud'],['Mueble de lavabo con grifo',420,'ud'],['Inodoro colocado',260,'ud'],['Instalación de fontanería de baño',950,'pa'],['Punto de luz',55,'ud'],['Enchufe',48,'ud'],['Línea eléctrica nueva de cocina',420,'pa'],['Pintura plástica',9,'m²'],['Quitar gotelé y alisar',11,'m²'],['Tarima laminada colocada',32,'m²'],['Rodapié',9,'ml'],['Puerta de paso lacada',310,'ud'],['Armario empotrado a medida',520,'ml'],['Ventana PVC',480,'ud']].map(([c,p,u])=>({concepto:c,precio:p,ud:u}));
-let TAR={demo:null,mia:null},TOV={},tdraft=null;
+let TAR={demo:null,mia:null},TOV={},tdraft=null,EMP={demo:null,mia:null},EOV={},dl=null;
+const EDEF={nombre:'Reformas de ejemplo',cif:'',telefono:'',email:''};
+const empresa=()=>({...EDEF,...(EMP[src]||{}),...(EOV[src]||{})});
+const pnum=r=>'MR-'+String(r.recibido||'').slice(0,4)+'-'+String(r.id).slice(-4).toUpperCase();
+const today=()=>new Date().toLocaleDateString('es-ES');
+const paper=r=>{const e=empresa();const g={};(r.partidas||[]).forEach(x=>{(g[x.gremio]=g[x.gremio]||[]).push(x)});const b=base(r.partidas);const pend=(r.partidas||[]).some(x=>x.origen==='pendiente');
+ return `<div class="paper"><div class="ph"><div><b>${esc(e.nombre)}</b><small>${esc([e.cif?'CIF '+e.cif:'',e.telefono,e.email].filter(Boolean).join(' · '))}</small></div><div class="r"><b>Presupuesto</b><small>Nº ${esc(pnum(r))} · ${esc(today())} · Válido 30 días</small></div></div><div class="pb">
+ <dl><dt>Cliente</dt><dd>${esc(r.cliente)}</dd><dt>Obra</dt><dd>${esc(r.obra)}</dd><dt>Dirección</dt><dd>${esc(r.direccion||'—')}</dd></dl>
+ <div style="overflow-x:auto"><table><thead><tr><th>Partida</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody>${Object.keys(g).map(k=>`<tr class="gr"><td colspan="3">${esc(k)}</td><td class="n">${eur.format(base(g[k]))}</td></tr>`+g[k].map(x=>`<tr><td>${esc(x.concepto)}${x.origen==='pendiente'?' *':''}</td><td class="n">${esc(String(num(x.cant)).replace('.',','))} ${esc(x.ud)}</td><td class="n">${eur.format(num(x.precio))}</td><td class="n">${eur.format(num(x.cant)*num(x.precio))}</td></tr>`).join('')).join('')}</tbody></table></div>
+ <div class="tt"><span>Base imponible</span><span class="n">${eur.format(b)}</span><span>IVA 21 %</span><span class="n">${eur.format(b*.21)}</span><span class="big">Total</span><span class="big n">${eur.format(b*1.21)}</span></div>
+ <div class="nt"><p>Presupuesto válido durante 30 días desde su fecha.</p>${pend?'<p>* Precio estimado, pendiente de confirmar por el gremio.</p>':''}${(r.supuestos||[]).map(x=>`<p>Supuesto: ${esc(x)}</p>`).join('')}</div></div></div>`};
+const BUILD=(J,r,emp,num,fmt)=>{
+ const doc=new J({unit:'mm',format:'a4'});const W=210;let y=0;
+ const money=v=>fmt(v);
+ doc.setFillColor(29,70,200);doc.rect(0,0,W,30,'F');doc.setFillColor(255,210,63);doc.rect(0,30,W,1.6,'F');
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(emp.nombre||'Tu empresa de reformas',15,14);
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text([emp.cif?'CIF '+emp.cif:'',emp.telefono,emp.email].filter(Boolean).join('  ·  ')||' ',15,21);
+ doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Presupuesto',W-15,13,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(['Nº '+num,'Fecha: '+r._fecha,'Válido 30 días'],W-15,19,{align:'right'});
+ doc.setTextColor(21,23,28);y=42;doc.setFontSize(10);
+ [['Cliente',r.cliente],['Obra',r.obra],['Dirección',r.direccion||'—']].forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k,15,y);doc.setFont('helvetica','normal');doc.text(String(v||''),40,y);y+=6});
+ y+=4;const col=[15,128,160,195];
+ const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(91,96,112);doc.text('Partida',col[0],y);doc.text('Cantidad',col[1],y,{align:'right'});doc.text('Precio',col[2],y,{align:'right'});doc.text('Importe',col[3],y,{align:'right'});y+=2;doc.setDrawColor(21,23,28);doc.setLineWidth(.5);doc.line(15,y,W-15,y);y+=5;doc.setTextColor(21,23,28)};
+ const brk=h=>{if(y+h>272){doc.addPage();y=20;head()}};
+ head();const g={};(r.partidas||[]).forEach(x=>{(g[x.gremio]=g[x.gremio]||[]).push(x)});let pend=false;
+ Object.keys(g).forEach(k=>{brk(14);const st=g[k].reduce((s,x)=>s+(+x.cant||0)*(+x.precio||0),0);
+  doc.setFillColor(246,247,251);doc.rect(15,y-4,W-30,6.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(k,17,y);doc.text(money(st),col[3],y,{align:'right'});y+=7;
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+  g[k].forEach(x=>{const star=x.origen==='pendiente'?' *':'';if(star)pend=true;const lines=doc.splitTextToSize(String(x.concepto)+star,105);brk(lines.length*4.5+2);
+   doc.text(lines,col[0],y);doc.text(String(+x.cant||0).replace('.',',')+' '+x.ud,col[1],y,{align:'right'});doc.text(money(+x.precio||0),col[2],y,{align:'right'});doc.text(money((+x.cant||0)*(+x.precio||0)),col[3],y,{align:'right'});
+   y+=lines.length*4.5+1.5;doc.setDrawColor(231,232,238);doc.setLineWidth(.2);doc.line(15,y-2.5,W-15,y-2.5)})});
+ const b=(r.partidas||[]).reduce((s,x)=>s+(+x.cant||0)*(+x.precio||0),0);brk(26);y+=3;doc.setFontSize(10);
+ [['Base imponible',money(b)],['IVA 21 %',money(b*.21)]].forEach(([k,v])=>{doc.text(k,150,y,{align:'right'});doc.text(v,col[3],y,{align:'right'});y+=6});
+ doc.setFillColor(255,210,63);doc.rect(110,y-4.5,W-125,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Total',150,y+1,{align:'right'});doc.text(money(b*1.21),col[3],y+1,{align:'right'});y+=14;
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(91,96,112);
+ const notes=['Presupuesto válido durante 30 días desde su fecha.'];if(pend)notes.push('* Precio estimado, pendiente de confirmar por el gremio.');
+ (r.supuestos||[]).forEach(s=>notes.push('Supuesto: '+s));
+ notes.forEach(n=>{const l=doc.splitTextToSize(n,W-30);brk(l.length*4);doc.text(l,15,y);y+=l.length*4+1});
+ doc.setFontSize(8);doc.text('Hecho con Myreform',W-15,290,{align:'right'});
+ return doc};;
+let jsp=null;const loadPdf=()=>jsp||(jsp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):ko();sc.onerror=()=>{jsp=null;ko()};document.head.appendChild(sc)}));
 const tarifa=()=>TOV[src]||TAR[src]||TDEF;
 const tarPath=()=>src==='demo'?'config/tarifa':'data/users/'+uid+'/tarifa';
 const tarText=()=>tarifa().map(x=>`${x.concepto} ${num(x.precio)} €/${x.ud}`).join('; ')+'.\n';
@@ -340,7 +397,8 @@ const start=async d=>{if(d&&d.sel){sel=d.sel;draft=d.draft||null}
  c.use('user').then(async u=>{user=u;if(!u)return;try{uid=await u.id();const m=await u.me();const n=(m&&m.name)||'';if(n)$('me').innerHTML=`<span>${esc(n)}</span><i>${esc(n.trim()[0]||'?').toUpperCase()}</i>`;W.demo=!!(await u.isOwner());if(uid){$('tabs').hidden=false;subMia()}drawAll()}catch{}});
  c.use('sample').then(s=>{sample=s}).catch(()=>{});
  $('nueva').hidden=false;$('tarifaBtn').hidden=false;
- db.doc('config/tarifa').onSnapshot(s=>{TAR.demo=s.exists&&Array.isArray(s.data().items)?s.data().items:null},()=>{});
+ db.doc('config/tarifa').onSnapshot(s=>{TAR.demo=s.exists&&Array.isArray(s.data().items)?s.data().items:null;EMP.demo=s.exists&&s.data().empresa&&typeof s.data().empresa==='object'?s.data().empresa:null},()=>{});
+ c.use('downloads').then(x=>{dl=x}).catch(()=>{});
  const tm=setTimeout(()=>{if(!rows.length)$('list').innerHTML='<p class="msg err">No se pueden cargar las solicitudes todavía. Revisa tu conexión.</p>'},10000);
  db.collection('solicitudes').orderBy('recibido','desc').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);loaded.demo=true}
   D.demo=s.docs.map(x=>({id:x.id,...x.data()}));if(src!=='demo')return;recompute();
@@ -348,7 +406,7 @@ const start=async d=>{if(d&&d.sel){sel=d.sel;draft=d.draft||null}
   if(sel===null&&rows.length&&innerWidth>800)sel=rows[0].id;
   drawAll()},err=>{clearTimeout(tm);$('list').innerHTML='<p class="msg err">No se pueden cargar las solicitudes.</p>'});
 };
-const subMia=()=>{if(subMia.on)return;subMia.on=1;db.collection('data/users/'+uid).onSnapshot(s=>{if(!s.metadata.fromCache)loaded.mia=true;D.mia=s.docs.filter(x=>x.id!=='tarifa').map(x=>({id:x.id,...x.data()}));const tz=s.docs.find(x=>x.id==='tarifa');TAR.mia=tz&&Array.isArray(tz.data().items)?tz.data().items:null;if(src==='mia'){recompute();drawAll()}},()=>{loaded.mia=true;W.mia=false})};
+const subMia=()=>{if(subMia.on)return;subMia.on=1;db.collection('data/users/'+uid).onSnapshot(s=>{if(!s.metadata.fromCache)loaded.mia=true;D.mia=s.docs.filter(x=>x.id!=='tarifa').map(x=>({id:x.id,...x.data()}));const tz=s.docs.find(x=>x.id==='tarifa');TAR.mia=tz&&Array.isArray(tz.data().items)?tz.data().items:null;EMP.mia=tz&&tz.data().empresa&&typeof tz.data().empresa==='object'?tz.data().empresa:null;if(src==='mia'){recompute();drawAll()}},()=>{loaded.mia=true;W.mia=false})};
 drawFilters();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

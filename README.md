@@ -10,9 +10,10 @@ Myreform es una app para empresas de reformas que coordinan gremios. Convierte e
 - **Lo que la app ha supuesto:** enseña cada dato que el cliente no dio y que la app ha rellenado.
 - **Corregir:** permite editar partidas, cantidades, precios y gremios. La app cuenta los cambios sobre lo que entendió la IA, y esa es la métrica de calidad del MVP.
 - **Pedir precio / Apuntar precio:** prepara el WhatsApp para el fontanero o el electricista con sus partidas. Cuando el gremio contesta, se apuntan sus precios y el presupuesto se recalcula.
-- **Mi tarifa:** cada empresa guarda sus precios, y la IA los usa al leer cada mensaje nuevo.
+- **Mi empresa y tarifa:** cada empresa guarda sus datos y sus precios. La IA usa los precios al leer cada mensaje nuevo.
 - **Nueva solicitud:** se pega un mensaje y la IA (Claude) lo convierte en partidas.
 - **Copiar para WhatsApp:** deja el presupuesto listo para enviar al cliente.
+- **Presupuesto para el cliente:** muestra el presupuesto con los datos de la empresa, el número, la validez de 30 días y las condiciones, y lo descarga en PDF (generado en el navegador con jsPDF 4.2.1).
 
 ## El mapa: el valor, el camino y las piezas
 
@@ -36,7 +37,7 @@ Myreform es una app para empresas de reformas que coordinan gremios. Convierte e
 ## Estructura de datos
 
 - `solicitudes/<id>`: cliente, canal, mensaje, obra, dirección, `partidas[]` (gremio, concepto, cant, ud, precio, origen), `ia[]` (lo que entendió la app), supuestos, estado, corregido, cambios y pedidos por gremio.
-- `config/tarifa`: la tarifa de la demo.
+- `config/tarifa`: la tarifa y los datos de empresa de la demo (`items`, `empresa`).
 - `data/users/<id>/<solicitud>` y `data/users/<id>/tarifa`: la bandeja y la tarifa privadas de cada usuario.
 
 ## Datos de ejemplo
