@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myreform · Solicitudes</title>
+<meta name="claude:search" content="MVP de Myreform, una app de presupuestos para profesionales de la reforma. Muestra las solicitudes de presupuesto que han entrado por WhatsApp, nota de voz o correo, con el mensaje original del cliente al lado del presupuesto que la app ha entendido, por partidas y gremios, y un botón para corregirlo. También pide precio a los otros gremios con un mensaje listo para WhatsApp, apunta lo que contestan y guarda una tarifa propia que usa la IA. Cabecera azul de plano de obra con acentos amarillos, como una bandeja de entrada o un CRM de presupuestos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff59e,#101216);--ink:light-dark(#15171c,#ecebe6);--soft:light-dark(#5b6070,#a7abb6);--line:light-dark(#e6dc84,#2a2e37);--line2:light-dark(#e7e8ee,#2a2e37);--panel:light-dark(#ffffff,#181b22);--panel2:light-dark(#f6f7fb,#1f232c);--blue:light-dark(#1d46c8,#16338f);--blue2:light-dark(#2a56dc,#3d63e0);--yel:#ffd23f;--wa:light-dark(#dcf8c6,#1f3b2a);--red:light-dark(#b42318,#ff8a80);--ok:light-dark(#0f7a3d,#6fdc9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hero{background:var(--blue);color:#fff;padding:14px max(4vw,16px) 22px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1400px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px Archivo,sans-serif}
+.logo svg{flex:none}
+.sp{flex:1}
+.me{font-size:14px;color:#dbe3ff;display:flex;align-items:center;gap:8px}
+.me i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--yel);color:#15171c;font:800 14px Archivo}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid transparent;font-weight:600;background:var(--panel);color:var(--ink);border-color:var(--line2)}
+.btn.y{background:var(--yel);color:#15171c;border-color:#15171c;box-shadow:3px 3px 0 #15171c}
+.btn.y:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #15171c}
+.btn.b{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.btn.g{background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;max-width:1400px;margin:22px auto 0}
+.top h1{font-size:clamp(30px,4vw,46px);font-weight:800}
+.top p{margin:8px 0 0;color:#dbe3ff;max-width:40em}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:1px;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.25)}
+.figs div{background:var(--blue);padding:10px 16px}
+.figs b{display:block;font:800 28px/1.1 Archivo;white-space:nowrap}
+.figs span{font-size:13px;color:#dbe3ff}
+.figs .hl b{color:var(--yel)}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;max-width:1400px;margin:20px auto;padding:0 max(4vw,16px)}
+.side{display:flex;flex-direction:column;gap:10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:#15171c;color:#fff;border-color:#15171c}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--yel);color:#15171c}
+#q{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);font-size:16px}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{text-align:left;width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px;padding:12px;border-radius:12px;border:2px solid var(--line2);background:var(--panel)}
+.card[aria-current=true]{border-color:var(--blue2);box-shadow:4px 4px 0 var(--yel)}
+.card .ic{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--panel2)}
+.card b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--soft);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .r{text-align:right;font-size:13.5px;color:var(--soft);white-space:nowrap}
+.card .r strong{display:block;color:var(--ink);font-size:15px}
+.st{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.nueva{background:var(--yel);color:#15171c}
+.st.revisada{background:light-dark(#dfe7ff,#243a7a);color:light-dark(#1d46c8,#cfdbff)}
+.st.enviada{background:light-dark(#d9f2e3,#1c3b2a);color:var(--ok)}
+.detail{background:var(--panel);border-radius:16px;border:1px solid var(--line2);padding:clamp(16px,2.2vw,28px);min-height:400px}
+.dh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.dh h2{font-size:clamp(24px,2.6vw,32px);font-weight:800}
+.dh p{margin:6px 0 0;color:var(--soft);font-size:14.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px}
+.cols.editing{grid-template-columns:minmax(0,1fr)}.cols.editing .chat{min-height:0}
+.lab{display:flex;align-items:center;gap:8px;font:700 13.5px Inter;color:var(--soft);margin:0 0 10px}
+.lab i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--blue);color:#fff;font:800 12px Archivo}
+.chat{background:light-dark(#efeae2,#0f1317);border-radius:12px;padding:16px;min-height:160px}
+.bub{background:var(--panel);border-radius:4px 12px 12px 12px;padding:10px 12px 6px;max-width:100%;white-space:pre-wrap;box-shadow:0 1px 0 rgba(0,0,0,.12);font-size:15.5px}
+.bub small{display:block;text-align:right;color:var(--soft);font-size:12px;margin-top:4px}
+.chat.whatsapp .bub{background:var(--panel)}
+.chat.email .bub{border-radius:8px;font-size:15px}
+.wave{display:flex;align-items:center;gap:10px;background:var(--wa);border-radius:12px 4px 12px 12px;padding:10px 12px;margin-bottom:10px}
+.wave span{font-size:13px;color:var(--soft)}
+.trans{font-size:12.5px;color:var(--soft);margin:0 0 6px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:12.5px;border-bottom:2px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--line2);padding:8px 8px 8px 0;vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.gr td{background:var(--panel2);font-weight:700;padding:8px;border-bottom:0}
+tr.gr td:first-child{border-radius:8px 0 0 8px}tr.gr td:last-child{border-radius:0 8px 8px 0}
+.org{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.org.propio{background:light-dark(#dfe7ff,#243a7a);color:light-dark(#1d46c8,#cfdbff)}
+.org.recibido{background:light-dark(#d9f2e3,#1c3b2a);color:var(--ok)}
+.org.pendiente{background:light-dark(#fff0c2,#3b3216);color:light-dark(#7a5a00,#ffd23f)}
+.tot{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 0 auto;max-width:300px;font-variant-numeric:tabular-nums}
+.tot b{font:800 22px Archivo}
+.tot span:nth-child(even){text-align:right}
+.sup{margin-top:16px;border-left:4px solid var(--yel);background:var(--panel2);padding:12px 14px;border-radius:0 10px 10px 0}
+.sup h3{font:700 14.5px Inter;margin:0 0 6px}
+.sup ul{margin:0;padding-left:18px;font-size:14.5px}
+.fix{margin-top:14px;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fix .k{font-weight:700;color:var(--ink)}
+.gact{display:inline-flex;gap:12px;align-items:center;margin-left:10px;font-weight:400;flex-wrap:wrap}.gact small{color:var(--soft);font-size:12.5px}.gact .lnk{min-height:30px;padding:2px 0;font-size:13.5px}
+.trow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:6px}.trow input{min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px;width:100%}
+.gprice{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;margin-bottom:8px;font-size:14.5px}.gprice input{min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px;width:100%}
+.lnk{background:none;border:0;padding:6px 0;color:var(--blue2);font-weight:600;text-decoration:underline;min-height:36px}
+.ed input,.ed select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px}
+.ed td{padding:4px 4px 4px 0;border:0}
+.ed .x{width:40px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--panel)}
+.edrow{display:grid;grid-template-columns:1.1fr 3.2fr .7fr .7fr .9fr 1.4fr 40px;gap:6px;margin-bottom:6px;align-items:center}
+.edh{font-size:12px;color:var(--soft);font-weight:600}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px;resize:vertical}
+.note{font-size:13px;color:var(--soft);max-width:1400px;margin:0 auto 30px;padding:0 max(4vw,16px)}
+.empty{display:grid;place-items:center;text-align:center;min-height:360px;color:var(--soft)}
+.empty h2{color:var(--ink);font-size:26px;margin-bottom:8px}
+.gate{max-width:560px;margin:40px auto;background:var(--panel);border-radius:16px;padding:28px;border:1px solid var(--line2);box-shadow:6px 6px 0 var(--yel)}
+.gate h2{font-size:28px;margin-bottom:8px}
+dialog{border:0;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,60,.55)}
+.dlg{padding:22px}
+.dlg h2{font-size:24px;margin-bottom:12px}
+.fld{display:block;margin-bottom:12px;font-size:14px;font-weight:600}
+.fld input,.fld select{display:block;width:100%;min-height:44px;padding:8px 10px;margin-top:4px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font-size:16px}
+.fld textarea{margin-top:4px;min-height:140px}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}
+.msg.err{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#15171c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.ro{font-size:13px;color:#dbe3ff}
+.back{display:none}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.app.open .side{display:none}.app:not(.open) .detail{display:none}.back{display:inline-flex}
+.edrow{grid-template-columns:1fr 1fr 40px}.edrow .c2{grid-column:1/-1;order:-1}.edh{display:none}}
+@media(max-width:600px){table{font-size:13.5px}.figs b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="bar">
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,3 31,10 17,17 3,10" fill="#ffd23f"/><polygon points="3,10 17,17 17,31 3,24" fill="#c9cfdd"/><polygon points="31,10 17,17 17,31 31,24" fill="#93a0c4"/></svg>Myreform</div>
+  <span class="sp"></span>
+  <span class="me" id="me"></span>
+  <button class="btn" id="tarifaBtn" hidden>Mi tarifa</button>
+  <button class="btn y" id="nueva" hidden>+ Nueva solicitud</button>
+ </div>
+ <div class="top">
+  <div><h1>Solicitudes de presupuesto</h1><p>Lo que te ha escrito cada cliente, al lado del presupuesto que Myreform ha entendido. Revísalo, corrígelo si hace falta y envíalo.</p></div>
+  <div class="figs" id="figs"><div><b>–</b><span>sin revisar</span></div><div><b>–</b><span>revisadas</span></div><div><b>–</b><span>enviadas</span></div><div><b>–</b><span>corregidas a mano</span></div></div>
+ </div>
+</header>
+
+<div id="gate" class="gate" hidden>
+ <h2>Entra para ver tus solicitudes</h2>
+ <p>Myreform guarda las solicitudes de cada empresa en su propia base de datos. Inicia sesión con tu cuenta para verlas y corregirlas.</p>
+ <p class="msg" id="gmsg">Comprobando tu sesión…</p>
+</div>
+
+<div class="app" id="app">
+ <aside class="side">
+  <div class="filters" id="tabs" hidden><button class="chip" data-src="demo" aria-pressed="true">Demostración</button><button class="chip" data-src="mia" aria-pressed="false">Mi bandeja privada</button></div>
+  <p class="msg" id="mode" style="margin:0;font-size:13.5px;color:var(--soft)"></p>
+  <div class="filters" id="filters"></div>
+  <input id="q" type="search" placeholder="Buscar cliente, obra o gremio" aria-label="Buscar">
+  <div class="list" id="list"><p class="msg">Cargando solicitudes…</p></div>
+ </aside>
+ <main class="detail" id="detail"><div class="empty"><div><h2>Elige una solicitud</h2><p>Verás el mensaje del cliente y el presupuesto entendido.</p></div></div></main>
+</div>
+<p class="note">Datos de ejemplo para la demo del concurso: clientes, direcciones y precios son inventados pero realistas.</p>
+
+<dialog id="gdlg"><div class="dlg" id="gbody"></div></dialog>
+<dialog id="tdlg"><div class="dlg"><h2>Mi tarifa</h2><p class="msg" id="tnote" style="margin:0 0 12px"></p><div class="trow edh"><span>Concepto</span><span>Precio €</span><span>Unidad</span><span></span></div><div id="tlist"></div><div class="acts" style="margin-top:8px"><button class="btn" type="button" id="tadd">+ Añadir precio</button></div><div class="acts" style="margin-top:16px"><button class="btn y" type="button" id="tsave">Guardar tarifa</button><button class="btn g" type="button" id="tclose">Cancelar</button></div></div></dialog>
+<dialog id="dlg"><form class="dlg" id="nform" method="dialog">
+ <h2>Nueva solicitud</h2>
+ <label class="fld">Cliente<input id="nCli" placeholder="Nombre del cliente" required></label>
+ <label class="fld">Por dónde ha llegado<select id="nCan"><option value="whatsapp">WhatsApp</option><option value="voz">Nota de voz (transcrita)</option><option value="email">Correo</option></select></label>
+ <label class="fld">Mensaje del cliente, tal cual<textarea id="nMsg" placeholder="Pega aquí el WhatsApp, la transcripción del audio o el correo" required></textarea></label>
+ <div class="acts"><button class="btn y" id="nGo" type="submit">Entender con Myreform</button><button class="btn g" type="button" id="nCancel">Cancelar</button></div>
+ <p class="msg" id="nMsgOut"></p>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const GREMIOS=['Albañil','Fontanero','Electricista','Carpintero','Pintor','Alicatador','Cristalero','Otros'];
+const ORIG={propio:'Tu tarifa',recibido:'Precio del gremio',pendiente:'Falta su precio · estimado'};
+const EST={nueva:'Sin revisar',revisada:'Revisada',enviada:'Enviada'};
+const CAN={whatsapp:'WhatsApp',voz:'Nota de voz',email:'Correo'};
+const ICON={
+ whatsapp:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8.6 19z" fill="none" stroke="#1f9d55" stroke-width="2" stroke-linejoin="round"/></svg>',
+ voz:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#1d46c8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="#1d46c8" stroke-width="2" stroke-linecap="round"/></svg>',
+ email:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#b7791f" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="#b7791f" stroke-width="2"/></svg>'};
+let rows=[],src='demo',D={demo:[],mia:[]},OV={demo:{},mia:{}},W={demo:false,mia:true},loaded={demo:false,mia:false},sel=null,filter='todas',q='',draft=null,showIa=false,canWrite=true,db=null,user=null,uid=null,sample=null;
+const path=()=>src==='demo'?'solicitudes':'data/users/'+uid;
+const recompute=()=>{const o=OV[src];const b=D[src].map(r=>({...r,...(o[r.id]||{})}));const ex=Object.values(o).filter(x=>x._new&&!b.some(y=>y.id===x.id));rows=[...ex,...b].sort((a,c)=>String(c.recibido).localeCompare(String(a.recibido)))};
+const local=(id,data)=>{OV[src][id]={...(OV[src][id]||{}),...data};recompute();drawAll()};
+const fdate=s=>{const d=new Date(s);if(isNaN(d))return '';return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})};
+const base=p=>(p||[]).reduce((s,x)=>s+num(x.cant)*num(x.precio),0);
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const key=x=>[x.gremio,x.concepto,num(x.cant),x.ud,x.origen==='propio'?num(x.precio):'g'].join('|');
+const diff=(a,b)=>{const A=(a||[]).map(key),B=(b||[]).map(key);let c=0;const bb=[...B];A.forEach(k=>{const i=bb.indexOf(k);if(i<0)c++;else bb.splice(i,1)});return Math.max(c,bb.length)};
+
+const F=[['todas','Todas'],['nueva','Sin revisar'],['revisada','Revisadas'],['enviada','Enviadas']];
+const drawMode=()=>{$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===src));
+ $('mode').textContent=src==='mia'?(W.mia?'Tu bandeja privada: solo tú ves estas solicitudes.':'Modo prueba: tus cambios solo se ven en tu pantalla.'):(W.demo?'Bandeja de demostración: los cambios los ve todo el que abra la demo.':'Bandeja de demostración en modo prueba: puedes corregir, pero tus cambios solo se ven en tu pantalla.')};
+const drawFilters=()=>{drawMode();$('filters').innerHTML=F.map(f=>`<button class="chip" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]} <span>${f[0]==='todas'?rows.length:rows.filter(r=>r.estado===f[0]).length}</span></button>`).join('')};
+const drawFigs=()=>{const c=s=>rows.filter(r=>r.estado===s).length;const fx=rows.filter(r=>r.corregido).length;
+ const wg=rows.filter(r=>r.estado!=='enviada'&&(r.partidas||[]).some(x=>x.origen==='pendiente')).length;
+ $('figs').innerHTML=`<div class="hl"><b>${c('nueva')}</b><span>sin revisar</span></div><div><b>${wg}</b><span>esperando precio de un gremio</span></div><div><b>${c('enviada')}</b><span>enviadas</span></div><div><b>${fx} de ${rows.length}</b><span>corregidas a mano</span></div>`};
+const visible=()=>{const t=q.trim().toLowerCase();return rows.filter(r=>(filter==='todas'||r.estado===filter)&&(!t||[r.cliente,r.obra,r.direccion,r.mensaje,...(r.partidas||[]).map(p=>p.gremio)].join(' ').toLowerCase().includes(t)))};
+const drawList=()=>{const v=visible();
+ $('list').innerHTML=v.length?v.map(r=>`<button class="card" data-id="${esc(r.id)}" aria-current="${r.id===sel}"><span class="ic">${ICON[r.canal]||ICON.whatsapp}</span><b>${esc(r.cliente)}</b><span class="r"><strong>${eur.format(base(r.partidas)*1.21)}</strong></span><small>${esc(r.obra)}</small><span class="r">${fdate(r.recibido)}</span><span></span><span><span class="st ${esc(r.estado)}">${EST[r.estado]||''}</span>${r.corregido?' <span class="st revisada">Corregida</span>':''}</span></button>`).join(''):(src==='mia'&&!rows.length?'<p class="msg">Aún no tienes solicitudes.</p>':'<p class="msg">No hay solicitudes con este filtro.</p>')};
+
+const table=(p,act,r)=>{if(!p||!p.length)return '<p class="msg">Todavía no hay partidas. Pulsa Corregir para añadirlas.</p>';
+ const g={};p.forEach(x=>{(g[x.gremio]=g[x.gremio]||[]).push(x)});
+ let h='<div style="overflow-x:auto"><table><thead><tr><th>Partida</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody>';
+ Object.keys(g).forEach(k=>{const o=g[k][0].origen;const st=base(g[k]);
+  const pd=act&&r&&r.pedidos&&r.pedidos[k];const ext=g[k].some(x=>x.origen!=='propio');
+  const ac=act&&ext?`<span class="gact">${pd&&pd.pedido&&g[k].some(x=>x.origen==='pendiente')?`<small>Pedido ${fdate(pd.pedido)}</small>`:''}<button class="lnk" type="button" data-ask="${esc(k)}">${g[k].some(x=>x.origen==='pendiente')?'Pedir precio':'Volver a pedir'}</button><button class="lnk" type="button" data-got="${esc(k)}">Apuntar precio</button></span>`:'';
+  h+=`<tr class="gr"><td colspan="3">${esc(k)}<span class="org ${esc(o)}">${ORIG[o]||''}</span>${ac}</td><td class="n">${eur.format(st)}</td></tr>`;
+  g[k].forEach(x=>{h+=`<tr><td>${esc(x.concepto)}</td><td class="n">${esc(String(num(x.cant)).replace('.',','))} ${esc(x.ud)}</td><td class="n">${eur.format(num(x.precio))}</td><td class="n">${eur.format(num(x.cant)*num(x.precio))}</td></tr>`})});
+ const b=base(p);
+ return h+`</tbody></table></div><div class="tot"><span>Base</span><span>${eur.format(b)}</span><span>IVA 21 %</span><span>${eur.format(b*.21)}</span><span><b>Total</b></span><span><b>${eur.format(b*1.21)}</b></span></div>`};
+
+const editor=()=>`<div class="ed"><div class="edrow edh"><span>Gremio</span><span class="c2">Partida</span><span>Cant.</span><span>Unidad</span><span>Precio €</span><span>Origen</span><span></span></div>${draft.partidas.map((x,i)=>`<div class="edrow" data-i="${i}">
+<select id="eg${i}" data-k="gremio" aria-label="Gremio">${[...new Set([...GREMIOS,x.gremio])].map(g=>`<option ${g===x.gremio?'selected':''}>${esc(g)}</option>`).join('')}</select>
+<input class="c2" id="ec${i}" data-k="concepto" value="${esc(x.concepto)}" aria-label="Partida">
+<input id="en${i}" data-k="cant" type="number" step="0.01" inputmode="decimal" value="${esc(x.cant)}" aria-label="Cantidad">
+<input id="eu${i}" data-k="ud" value="${esc(x.ud)}" aria-label="Unidad">
+<input id="ep${i}" data-k="precio" type="number" step="0.01" inputmode="decimal" value="${esc(x.precio)}" aria-label="Precio">
+<select id="eo${i}" data-k="origen" aria-label="Origen del precio">${Object.keys(ORIG).map(o=>`<option value="${o}" ${o===x.origen?'selected':''}>${ORIG[o]}</option>`).join('')}</select>
+<button class="x" type="button" data-del="${i}" aria-label="Quitar partida">✕</button></div>`).join('')}
+<button class="btn" type="button" id="addp">+ Añadir partida</button>
+<p class="lab" style="margin-top:16px">Lo que la app ha supuesto (una línea por supuesto)</p>
+<textarea id="esup">${esc(draft.supuestos.join('\n'))}</textarea>
+<p class="tot" id="etot"></p>
+<div class="acts" style="margin-top:12px"><button class="btn y" id="save" type="button">Guardar corrección</button><button class="btn g" id="cancel" type="button">Cancelar</button></div></div>`;
+const etot=()=>{const e=$('etot');if(e){const b=base(draft.partidas);e.innerHTML=`<span>Total con IVA</span><span><b>${eur.format(b*1.21)}</b></span>`}};
+
+const original=r=>{const m=esc(r.mensaje);
+ if(r.canal==='voz')return `<div class="chat"><div class="wave">${ICON.voz}<svg width="150" height="26" viewBox="0 0 150 26" aria-hidden="true">${Array.from({length:30},(_,i)=>{const h=4+Math.abs(Math.sin(i*1.7)*18);return `<rect x="${i*5}" y="${13-h/2}" width="3" height="${h}" rx="1.5" fill="#1f9d55"/>`}).join('')}</svg><span>${esc(r.duracion||'')}</span></div><p class="trans">Transcripción automática</p><div class="bub">${m}<small>${fdate(r.recibido)}</small></div></div>`;
+ if(r.canal==='email')return `<div class="chat email"><div class="bub"><strong>${esc(r.asunto||'Solicitud de presupuesto')}</strong>\n\n${m}<small>${fdate(r.recibido)}</small></div></div>`;
+ return `<div class="chat whatsapp"><div class="bub">${m}<small>${fdate(r.recibido)}</small></div></div>`};
+
+const drawDetail=()=>{const r=rows.find(x=>x.id===sel);const d=$('detail');
+ $('app').classList.toggle('open',!!r);
+ if(!r&&src==='mia'&&!rows.length){d.innerHTML=`<div class="empty"><div><h2>Tu bandeja está vacía</h2><p>Aquí solo ves tus solicitudes. Nadie más puede verlas.</p><p><button class="btn y" id="loadEx" type="button">Cargar los ejemplos en mi bandeja</button></p></div></div>`;return}
+ if(!r){d.innerHTML='<div class="empty"><div><h2>Elige una solicitud</h2><p>Verás el mensaje del cliente y el presupuesto entendido.</p></div></div>';return}
+ const ed=draft&&draft.id===r.id;
+ const w='';
+ d.innerHTML=`<button class="btn g back" id="back" type="button">← Solicitudes</button>
+ <div class="dh"><div style="flex:1"><h2>${esc(r.obra)}</h2><p>${esc(r.cliente)} · ${esc(r.direccion||'Sin dirección')} · ${CAN[r.canal]||''} · ${fdate(r.recibido)}</p></div><span class="st ${esc(r.estado)}">${EST[r.estado]||''}</span></div>
+ <div class="cols${ed?' editing':''}">
+  <section><p class="lab"><i>1</i>Lo que pidió el cliente</p>${original(r)}</section>
+  <section><p class="lab"><i>2</i>${ed?'Corrigiendo el presupuesto':'Lo que ha entendido Myreform'}</p>
+  ${ed?editor():table(r.partidas,true,r)+
+  ((r.supuestos||[]).length?`<div class="sup"><h3>Lo que la app ha supuesto</h3><ul>${r.supuestos.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'')+
+  (r.corregido?`<div class="fix"><span><span class="k">Corregida a mano:</span> ${num(r.cambios)} ${num(r.cambios)===1?'cambio':'cambios'} sobre lo que entendió la app.</span><button class="lnk" id="tgIa" type="button">${showIa?'Ocultar':'Ver'} lo que entendió la app</button></div>${showIa?`<div style="opacity:.75;margin-top:8px">${table(r.ia)}</div>`:''}`:'')+
+  `<div class="acts" style="margin-top:18px"><button class="btn y" id="edit" type="button" ${w}>Corregir</button>${r.estado==='nueva'?`<button class="btn" id="ok" type="button" ${w}>Dar por bueno</button>`:''}${r.estado!=='enviada'?`<button class="btn b" id="send" type="button" ${w}>Marcar como enviado</button>`:''}<button class="btn g" id="copy" type="button">Copiar para WhatsApp</button></div>`}
+  </section></div>`;
+ if(ed)etot()};
+
+const drawAll=()=>{drawFigs();drawFilters();drawList();if(!(draft&&document.activeElement&&$('detail').contains(document.activeElement)))drawDetail()};
+
+const save=async(id,data)=>{data={...data,actualizado:new Date().toISOString()};const r=rows.find(x=>x.id===id);
+ if(W[src]&&!(r&&r._new)){try{await db.collection(path()).doc(id).update(data);return true}catch(e){if(!(e&&e.code==='invalid_argument')){toast('No se ha podido guardar. Inténtalo de nuevo.');return false}W[src]=false}}
+ local(id,data);setTimeout(()=>toast('Modo prueba: el cambio solo se ve en tu pantalla y no se guarda.'),2700);return true};
+
+const summary=r=>{const g={};(r.partidas||[]).forEach(x=>{(g[x.gremio]=g[x.gremio]||[]).push(x)});let t=`Hola ${r.cliente.split(' ')[0]}, te paso el presupuesto de ${r.obra.toLowerCase()}:\n`;
+ Object.keys(g).forEach(k=>{t+=`\n*${k}*\n`;g[k].forEach(x=>{t+=`- ${x.concepto}: ${String(num(x.cant)).replace('.',',')} ${x.ud} x ${eur.format(num(x.precio))} = ${eur.format(num(x.cant)*num(x.precio))}\n`})});
+ const b=base(r.partidas);return t+`\nBase: ${eur.format(b)}\nIVA 21 %: ${eur.format(b*.21)}\n*Total: ${eur.format(b*1.21)}*`};
+
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.f){filter=t.dataset.f;drawFilters();drawList();return}
+ if(t.dataset.id){sel=t.dataset.id;draft=null;showIa=false;drawList();drawDetail();snap();if(innerWidth<=800)scrollTo({top:$('app').offsetTop-8});return}
+ const r=rows.find(x=>x.id===sel);
+ if(t.id==='back'){sel=null;draft=null;drawList();drawDetail();snap();return}
+ if(t.id==='nueva'){$('nform').reset();$('nMsgOut').textContent='';$('dlg').showModal();return}
+ if(t.id==='nCancel'){$('dlg').close();return}
+ if(t.dataset.src){src=t.dataset.src;sel=null;draft=null;recompute();if(rows.length&&innerWidth>800)sel=rows[0].id;drawAll();return}
+ if(t.id==='tarifaBtn'){tdraft=tarifa().map(x=>({...x}));const w=src==='demo'?W.demo:W.mia;$('tnote').textContent=(src==='demo'?'Tarifa de la bandeja de demostración. ':'Tarifa de tu bandeja privada. ')+'La IA usa estos precios al leer cada mensaje nuevo. Son precios de ejemplo estimados: cámbialos por los tuyos.'+(w?'':' Estás en modo prueba: los cambios solo se ven en tu pantalla.');drawTar();$('tdlg').showModal();return}
+ if(t.id==='tclose'){$('tdlg').close();return}
+ if(t.id==='tadd'){tdraft.push({concepto:'',precio:0,ud:'ud'});drawTar();$('tc'+(tdraft.length-1))?.focus();return}
+ if(t.dataset.tdel!=null){tdraft.splice(+t.dataset.tdel,1);drawTar();return}
+ if(t.id==='tsave'){const items=tdraft.filter(x=>String(x.concepto).trim()).map(x=>({concepto:String(x.concepto).trim(),precio:num(x.precio),ud:String(x.ud||'ud')}));let ok=false;const w=src==='demo'?W.demo:W.mia;
+  if(w){try{await db.doc(tarPath()).set({items,actualizado:new Date().toISOString()});ok=true}catch(e){if(e&&e.code!=='invalid_argument'){toast('No se ha podido guardar la tarifa.');return}if(src==='demo')W.demo=false;else W.mia=false}}
+  if(!ok)TOV[src]=items;$('tdlg').close();toast(ok?'Tarifa guardada. La IA la usará en las próximas solicitudes.':'Modo prueba: la tarifa solo cambia en tu pantalla.');return}
+ if(t.id==='gclose'){$('gdlg').close();return}
+ if(t.id==='loadEx'){t.disabled=true;for(const x of D.demo){const {id,...doc}=x;let ok=false;if(W.mia){try{await db.collection(path()).doc(id).set(doc);ok=true}catch(e){W.mia=false}}if(!ok)OV.mia[id]={...x,_new:true}}recompute();sel=rows[0]?.id||null;drawAll();return}
+ if(!r)return;
+ if(t.dataset.ask){openAsk(r,t.dataset.ask);return}
+ if(t.dataset.got){openGot(r,t.dataset.got);return}
+ if(t.id==='gcopy'){const k=t.dataset.k;try{await navigator.clipboard.writeText($('gtxt').value)}catch{}const pe={...(r.pedidos||{})};pe[k]={...(pe[k]||{}),pedido:new Date().toISOString()};if(await save(r.id,{pedidos:pe})){$('gdlg').close();toast(`Mensaje copiado. Pégalo en el WhatsApp del ${k.toLowerCase()}.`)}return}
+ if(t.id==='gsave'){const k=t.dataset.k;const p=(r.partidas||[]).map(x=>({...x}));document.querySelectorAll('#gbody [data-gi]').forEach(el=>{const x=p[+el.dataset.gi];if(x){x.precio=num(el.value);x.origen='recibido'}});const pe={...(r.pedidos||{})};pe[k]={...(pe[k]||{}),recibido:new Date().toISOString()};if(await save(r.id,{partidas:p,pedidos:pe})){$('gdlg').close();toast(`Precios del ${k.toLowerCase()} apuntados.`)}return}
+ if(t.id==='tgIa'){showIa=!showIa;drawDetail();return}
+ if(t.id==='edit'){draft={id:r.id,partidas:(r.partidas||[]).map(x=>({...x})),supuestos:[...(r.supuestos||[])]};drawDetail();snap();return}
+ if(t.id==='cancel'){draft=null;drawDetail();snap();return}
+ if(t.id==='addp'){const last=draft.partidas[draft.partidas.length-1];draft.partidas.push({gremio:last?last.gremio:'Albañil',concepto:'',cant:1,ud:'ud',precio:0,origen:'propio'});drawDetail();$('ec'+(draft.partidas.length-1))?.focus();snap();return}
+ if(t.dataset.del!=null){draft.partidas.splice(+t.dataset.del,1);drawDetail();snap();return}
+ if(t.id==='save'){draft.supuestos=$('esup').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const p=draft.partidas.filter(x=>String(x.concepto).trim()).map(x=>({gremio:x.gremio,concepto:String(x.concepto).trim(),cant:num(x.cant),ud:String(x.ud||'ud'),precio:num(x.precio),origen:x.origen}));
+  const ia=r.ia||r.partidas||[];const c=diff(ia,p);t.disabled=true;
+  if(await save(r.id,{partidas:p,supuestos:draft.supuestos,ia,corregido:c>0||!!r.corregido,cambios:c,estado:r.estado==='nueva'?'revisada':r.estado,corregidoPor:uid||''})){draft=null;toast(c?`Guardado: ${c} ${c===1?'cambio':'cambios'} sobre lo que entendió la app.`:'Guardado sin cambios.');drawDetail();snap()}else t.disabled=false;return}
+ if(t.id==='ok'){if(await save(r.id,{estado:'revisada'}))toast('Presupuesto dado por bueno.');return}
+ if(t.id==='send'){if(await save(r.id,{estado:'enviada'}))toast('Marcado como enviado al cliente.');return}
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(summary(r));toast('Presupuesto copiado. Pégalo en el WhatsApp del cliente.')}catch{toast('No se ha podido copiar en esta vista.')}return}
+});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.tk&&tdraft){const row=el.closest('.trow');if(row)tdraft[+row.dataset.t][el.dataset.tk]=el.value;return}if(el.id==='q'){q=el.value;drawList();return}
+ const row=el.closest('.edrow');if(row&&draft&&el.dataset.k){draft.partidas[+row.dataset.i][el.dataset.k]=el.value;etot();snap()}});
+document.addEventListener('change',e=>{const el=e.target;const row=el.closest('.edrow');if(row&&draft&&el.dataset.k){draft.partidas[+row.dataset.i][el.dataset.k]=el.value;etot();snap()}});
+
+const PROMPT=`Eres Myreform, una app que convierte la petición de un cliente de reformas en un presupuesto por partidas para una empresa de reformas en España que coordina gremios.
+Devuelve SOLO un JSON con esta forma:
+{"obra": "título corto de la obra, p. ej. Reforma de baño", "direccion": "dirección o zona si la dice, si no cadena vacía", "partidas": [{"gremio": uno de Albañil|Fontanero|Electricista|Carpintero|Pintor|Alicatador|Cristalero|Otros, "concepto": "descripción breve", "cant": número, "ud": "m²|ml|ud|h|pa", "precio": número en euros sin IVA, "origen": "propio" para albañilería, alicatado y lo que hace la empresa; "pendiente" para fontanero, electricista, carpintero, cristalero (se les pide precio y mientras se estima)}], "supuestos": ["cada dato que no dice el cliente y has tenido que suponer, en una frase"]}
+Tarifa de la empresa (sin IVA), úsala siempre que encaje:
+Si falta una medida, supón la habitual (baño 5 m² de suelo, paredes de 2,5 m) y apúntalo en supuestos. Responde en español.
+`;
+const TDEF=[['Demolición de baño',450,'pa'],['Retirada de escombros',180,'pa'],['Alicatado de pared',38,'m²'],['Solado',35,'m²'],['Plato de ducha de resina colocado',380,'ud'],['Mampara de ducha',320,'ud'],['Mueble de lavabo con grifo',420,'ud'],['Inodoro colocado',260,'ud'],['Instalación de fontanería de baño',950,'pa'],['Punto de luz',55,'ud'],['Enchufe',48,'ud'],['Línea eléctrica nueva de cocina',420,'pa'],['Pintura plástica',9,'m²'],['Quitar gotelé y alisar',11,'m²'],['Tarima laminada colocada',32,'m²'],['Rodapié',9,'ml'],['Puerta de paso lacada',310,'ud'],['Armario empotrado a medida',520,'ml'],['Ventana PVC',480,'ud']].map(([c,p,u])=>({concepto:c,precio:p,ud:u}));
+let TAR={demo:null,mia:null},TOV={},tdraft=null;
+const tarifa=()=>TOV[src]||TAR[src]||TDEF;
+const tarPath=()=>src==='demo'?'config/tarifa':'data/users/'+uid+'/tarifa';
+const tarText=()=>tarifa().map(x=>`${x.concepto} ${num(x.precio)} €/${x.ud}`).join('; ')+'.\n';
+const drawTar=()=>{$('tlist').innerHTML=tdraft.map((x,i)=>`<div class="trow" data-t="${i}"><input id="tc${i}" data-tk="concepto" value="${esc(x.concepto)}" aria-label="Concepto"><input id="tp${i}" data-tk="precio" type="number" step="0.01" inputmode="decimal" value="${esc(x.precio)}" aria-label="Precio"><input id="tu${i}" data-tk="ud" value="${esc(x.ud)}" aria-label="Unidad"><button class="x" type="button" data-tdel="${i}" aria-label="Quitar precio" style="width:40px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--panel)">✕</button></div>`).join('')};
+const gmsg=(r,k)=>{const it=(r.partidas||[]).filter(x=>x.gremio===k);return `Hola, soy de la empresa de reformas. Te paso una obra para que me digas precio:\n\nObra: ${r.obra}${r.direccion?'\nDirección: '+r.direccion:''}\n\n${it.map(x=>`- ${x.concepto}: ${String(num(x.cant)).replace('.',',')} ${x.ud}`).join('\n')}\n\n¿Me dices precio sin IVA de cada partida? El cliente espera el presupuesto esta semana. Gracias.`};
+const openAsk=(r,k)=>{$('gbody').innerHTML=`<h2>Pedir precio · ${esc(k)}</h2><p class="msg" style="margin:0 0 10px">Copia el mensaje y mándalo por WhatsApp al ${esc(k.toLowerCase())}. Myreform apunta la fecha del pedido.</p><textarea id="gtxt" style="min-height:220px">${esc(gmsg(r,k))}</textarea><div class="acts" style="margin-top:12px"><button class="btn y" type="button" id="gcopy" data-k="${esc(k)}">Copiar y marcar como pedido</button><button class="btn g" type="button" id="gclose">Cerrar</button></div>`;$('gdlg').showModal()};
+const openGot=(r,k)=>{const it=(r.partidas||[]).map((x,i)=>[x,i]).filter(([x])=>x.gremio===k);$('gbody').innerHTML=`<h2>Precio del ${esc(k.toLowerCase())}</h2><p class="msg" style="margin:0 0 12px">Apunta lo que te ha contestado, sin IVA. El presupuesto se recalcula solo.</p>${it.map(([x,i])=>`<label class="gprice"><span>${esc(x.concepto)} · ${esc(String(num(x.cant)).replace('.',','))} ${esc(x.ud)}</span><input id="gp${i}" data-gi="${i}" type="number" step="0.01" inputmode="decimal" value="${esc(x.precio)}" aria-label="Precio unitario"></label>`).join('')}<div class="acts" style="margin-top:12px"><button class="btn y" type="button" id="gsave" data-k="${esc(k)}">Guardar precios del gremio</button><button class="btn g" type="button" id="gclose">Cancelar</button></div>`;$('gdlg').showModal()};
+$('nform').addEventListener('submit',async e=>{e.preventDefault();const out=$('nMsgOut'),go=$('nGo');
+ const cli=$('nCli').value.trim(),msg=$('nMsg').value.trim(),can=$('nCan').value;if(!cli||!msg)return;
+ go.disabled=true;out.className='msg';out.textContent=sample?'Myreform está leyendo el mensaje…':'Guardando…';
+ let j={obra:'Solicitud nueva',direccion:'',partidas:[],supuestos:['La lectura automática no estaba disponible: añade las partidas con Corregir.']};
+ if(sample){try{const v=await sample.json(PROMPT+tarText()+'Mensaje del cliente:\n'+msg,{modelTier:'default'});if(v&&Array.isArray(v.partidas))j={obra:String(v.obra||'Solicitud nueva'),direccion:String(v.direccion||''),partidas:v.partidas.map(x=>({gremio:String(x.gremio||'Otros'),concepto:String(x.concepto||''),cant:num(x.cant),ud:String(x.ud||'ud'),precio:num(x.precio),origen:['propio','recibido','pendiente'].includes(x.origen)?x.origen:'propio'})),supuestos:Array.isArray(v.supuestos)?v.supuestos.map(String):[]}}catch(err){if(err&&err.code==='rate_limited'){out.className='msg err';out.textContent='Demasiadas peticiones seguidas. Espera un minuto.';go.disabled=false;return}}}
+ const doc={cliente:cli,canal:can,mensaje:msg,recibido:new Date().toISOString(),obra:j.obra,direccion:j.direccion,partidas:j.partidas,ia:j.partidas,supuestos:j.supuestos,estado:'nueva',corregido:false,cambios:0,actualizado:new Date().toISOString()};
+ try{const ref=db.collection(path()).doc();let ok=false;
+  if(W[src]){try{await ref.set(doc);ok=true}catch(err){if(err&&err.code!=='invalid_argument')throw err;W[src]=false}}
+  if(!ok){local(ref.id,{id:ref.id,...doc,_new:true});setTimeout(()=>toast('Modo prueba: la solicitud solo se ve en tu pantalla.'),2700)}
+  sel=ref.id;draft=null;$('dlg').close();toast('Solicitud añadida.');drawAll()}catch(err){out.className='msg err';out.textContent=err&&err.code==='quota_exceeded'?'La base de datos está llena.':'No se ha podido guardar.'}
+ go.disabled=false});
+
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({sel,draft}));
+const start=async d=>{if(d&&d.sel){sel=d.sel;draft=d.draft||null}
+ let c=window.claude;for(let i=0;i<10&&!(c&&c.use);i++){await new Promise(r=>setTimeout(r,500));c=window.claude}
+ if(!c||!c.use){$('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent='Abre esta página desde claude.ai con tu cuenta.';return}
+ db=await c.use('db');
+ if(!db){$('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent='No has iniciado sesión o no tienes acceso a estas solicitudes.';return}
+ c.use('user').then(async u=>{user=u;if(!u)return;try{uid=await u.id();const m=await u.me();const n=(m&&m.name)||'';if(n)$('me').innerHTML=`<span>${esc(n)}</span><i>${esc(n.trim()[0]||'?').toUpperCase()}</i>`;W.demo=!!(await u.isOwner());if(uid){$('tabs').hidden=false;subMia()}drawAll()}catch{}});
+ c.use('sample').then(s=>{sample=s}).catch(()=>{});
+ $('nueva').hidden=false;$('tarifaBtn').hidden=false;
+ db.doc('config/tarifa').onSnapshot(s=>{TAR.demo=s.exists&&Array.isArray(s.data().items)?s.data().items:null},()=>{});
+ const tm=setTimeout(()=>{if(!rows.length)$('list').innerHTML='<p class="msg err">No se pueden cargar las solicitudes todavía. Revisa tu conexión.</p>'},10000);
+ db.collection('solicitudes').orderBy('recibido','desc').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);loaded.demo=true}
+  D.demo=s.docs.map(x=>({id:x.id,...x.data()}));if(src!=='demo')return;recompute();
+  if(!rows.length&&!s.metadata.fromCache)$('list').innerHTML='<p class="msg">Aún no ha entrado ninguna solicitud.</p>';
+  if(sel===null&&rows.length&&innerWidth>800)sel=rows[0].id;
+  drawAll()},err=>{clearTimeout(tm);$('list').innerHTML='<p class="msg err">No se pueden cargar las solicitudes.</p>'});
+};
+const subMia=()=>{if(subMia.on)return;subMia.on=1;db.collection('data/users/'+uid).onSnapshot(s=>{if(!s.metadata.fromCache)loaded.mia=true;D.mia=s.docs.filter(x=>x.id!=='tarifa').map(x=>({id:x.id,...x.data()}));const tz=s.docs.find(x=>x.id==='tarifa');TAR.mia=tz&&Array.isArray(tz.data().items)?tz.data().items:null;if(src==='mia'){recompute();drawAll()}},()=>{loaded.mia=true;W.mia=false})};
+drawFilters();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

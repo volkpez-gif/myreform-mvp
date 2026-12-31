@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fase 4 Myreform</title>
+<meta name="claude:search" content="Fase 4 del concurso para Myreform, una app de presupuestos para profesionales de la reforma: el MVP publicado, el mapa con el valor, el camino y las piezas, la seguridad, los datos de ejemplo y los próximos pasos. Se recorre como una ruta de obra con cinco paradas, en plano azul con bloques isométricos y un marcador amarillo que avanza al hacer scroll.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a competition brief read by one examiner, confident and exact
+   IDEA a site plan (plano de obra): blueprint blue, isometric blocks, tape-measure yellow
+   PICTURE an isometric route across the plan; seven blocks rise like a build, a marker walks it as you read
+   COLOUR blueprint blue #1d46c8 field, plaster white, ink #15171c, tape yellow #ffd23f accent
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: blue hero with title, figures and full-width route; then sticky route rail left, sections right. Phone: title, route, figures, stops, sections */
+:root{color-scheme:light dark;--bg:light-dark(#fff59e,#101216);--ink:light-dark(#15171c,#ecebe6);--soft:light-dark(#5b6070,#a7abb6);--line:light-dark(#ddd166,#2a2e37);--panel:light-dark(#ffffff,#181b22);--blue:light-dark(#1d46c8,#16338f);--blue2:light-dark(#2a56dc,#1d3ea6);--yel:#ffd23f;--plaster:#f5f3ee}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff;padding-bottom:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:36em;margin:14px 0 0;color:#e8edff}
+.who{margin:18px 0 0;color:#c9d4ff;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.22)}
+.figs div{background:var(--blue);padding:14px 16px}
+.figs b{display:block;font:800 clamp(24px,2.6vw,32px)/1.05 Archivo,sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:#dbe3ff}
+.fig{position:relative;height:clamp(250px,32vw,400px);margin-top:20px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stops{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 28px}
+.stops a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:1px solid rgba(255,255,255,.18)}
+.stops a:hover,.stops a:focus-visible{background:rgba(255,255,255,.2);outline:2px solid var(--yel);outline-offset:2px}
+.stops i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#15171c;font:800 14px Archivo,sans-serif}
+.body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;max-width:1240px;margin:0 auto}
+.rail{position:sticky;top:24px;align-self:start;padding-top:8px}
+.rail ol{list-style:none;margin:0;padding:0;position:relative}
+.rail ol::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:3px;background:var(--line)}
+.rail .fill{position:absolute;left:13px;top:14px;width:3px;height:0;background:var(--blue2)}
+.rail li{position:relative;margin:0 0 18px}
+.rail a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--soft);font-size:14.5px;font-weight:600;min-height:30px}
+.rail a i{flex:none;font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:3px solid var(--line);font:800 13px Archivo,sans-serif;color:var(--soft);position:relative}
+.rail a.on{color:var(--ink)}
+.rail a.on i{border-color:var(--blue2);background:var(--blue2);color:#fff}
+.rail a.now i{background:var(--yel);border-color:#15171c;color:#15171c}
+main section{padding:8px 0 40px;border-bottom:1px solid var(--line);margin-bottom:40px}
+main section:last-child{border:0}
+.kick{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.kick i{flex:none;font-style:normal;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--blue);color:#fff;font:800 20px Archivo,sans-serif;box-shadow:4px 4px 0 var(--yel)}
+h2{font-size:clamp(28px,3.2vw,38px);font-weight:800}
+h3{font-size:19px;font-weight:700;margin:24px 0 8px}
+p{margin:0 0 14px;max-width:44em}
+.voice{border-left:4px solid var(--yel);background:var(--panel);padding:16px 20px;margin:0 0 8px;max-width:46em}
+.voice p{margin:0}
+.voice small{display:block;margin-top:8px;color:var(--soft);font-size:13.5px}
+.scroll{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:13.5px;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.hi td{font-weight:700;background:color-mix(in srgb,var(--blue) 12%,transparent)}
+ol.steps{padding-left:22px;margin:0 0 14px;max-width:44em}
+ol.steps li{margin-bottom:8px;padding-left:4px}
+ul.dots{padding-left:20px;max-width:44em}
+ul.dots li{margin-bottom:8px}
+.src{font-size:13.5px;color:var(--soft)}
+.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:8px 18px;border-radius:10px;background:var(--yel);color:#15171c;font-weight:700;text-decoration:none;border:2px solid #15171c;box-shadow:3px 3px 0 #15171c}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px;max-width:60em}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow b{display:block;font:800 15px Archivo,sans-serif;margin-bottom:4px}
+.flow span{font-size:14.5px;color:var(--soft)}
+.flow .h{background:var(--blue);color:#fff;border-color:var(--blue)}.flow .h span{color:#dbe3ff}
+@media(max-width:700px){.flow{grid-template-columns:minmax(0,1fr)}}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0 18px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel)}
+.plan b{font:800 36px/1 Archivo,sans-serif;display:block;margin:6px 0}
+.plan.emp{background:var(--blue);color:#fff;border-color:var(--blue)}
+.plan.emp span{color:#dbe3ff}
+.plan span{color:var(--soft);font-size:14.5px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:900px){.body{grid-template-columns:minmax(0,1fr)}.rail{display:none}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 8px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--soft);font-weight:600}.plans{grid-template-columns:minmax(0,1fr)}.figs b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.hero{background:#1d46c8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rail,.stops{display:none}.body{display:block}main section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Myreform · Fase 4</h1>
+    <p class="lead">El MVP: una bandeja con cada solicitud de presupuesto, el mensaje original del cliente al lado del presupuesto que la app ha entendido y un botón para corregirlo. Publicado, con login y con datos de ejemplo.</p>
+    <p class="who">Fase 4 · Presenta Agustín</p>
+    <p><a class="cta" href="https://claude.ai/artifact/AzsKawRMp6fNghEUxgZDgx">Abrir el MVP</a></p>
+   </div>
+   <div class="figs" aria-label="Cifras clave"><div><b>6</b><span>solicitudes de ejemplo</span></div><div><b>3</b><span>canales: WhatsApp, voz y correo</span></div><div><b>7</b><span>gremios en las partidas</span></div><div><b>0 €</b><span>al mes de hosting en el MVP</span></div></div>
+  </div>
+  <div class="fig" id="route" role="img" aria-label="Ruta con 5 paradas, una por sección"><svg id="rs"></svg></div>
+  <nav class="stops" id="stops"></nav>
+ </div>
+</header>
+
+<div class="band">
+<div class="body">
+ <aside class="rail" aria-label="Recorrido"><ol id="rail"><span class="fill" id="fill"></span></ol></aside>
+ <main>
+ <section id="mvp">
+  <div class="kick"><i>1</i><h2>El MVP, en un minuto</h2></div>
+<p>Myreform funciona publicado. La empresa de reformas abre su bandeja y ve cada solicitud con el WhatsApp, el audio transcrito o el correo del cliente a un lado, y al otro el presupuesto que la app ha entendido: partidas por gremio, cantidades, precios y total con IVA.</p>
+<ol class="steps"><li>Abre la solicitud de Lucía Martín: un WhatsApp sin medidas exactas se convierte en 9 partidas de 5 gremios.</li><li>Lee "Lo que la app ha supuesto": cada dato que el cliente no dio, dicho en claro.</li><li>Pulsa <strong>Corregir</strong>, cambia una cantidad y guarda. La app cuenta los cambios sobre lo que entendió.</li><li>Pulsa <strong>Nueva solicitud</strong>, pega un mensaje cualquiera y la IA lo convierte en partidas.</li><li>En un gremio sin precio, <strong>Pedir precio</strong> prepara el mensaje para el fontanero y <strong>Apuntar precio</strong> recalcula el total.</li><li><strong>Copiar para WhatsApp</strong> deja el presupuesto listo para el cliente.</li></ol>
+<p><a class="cta" href="https://claude.ai/artifact/AzsKawRMp6fNghEUxgZDgx">Abrir el MVP</a></p>
+ </section>
+ <section id="mapa">
+  <div class="kick"><i>2</i><h2>Mi mapa: valor, camino y piezas</h2></div>
+<div class="voice"><p>El valor: lo que frena el presupuesto no son los proveedores, es esperar los precios del fontanero y del electricista.</p><small>Conversación con el albañil, fase 2</small></div>
+<h3>El camino</h3>
+<div class="flow"><div><b>1 · Entra el mensaje</b><span>WhatsApp, nota de voz o correo, tal cual</span></div><div class="h"><b>2 · La app lo entiende</b><span>Partidas por gremio y lo que ha supuesto</span></div><div><b>3 · El profesional corrige</b><span>Un botón, y la app cuenta los cambios</span></div><div><b>4 · Sale al cliente</b><span>Copiado para WhatsApp el mismo día</span></div></div>
+<p>Corregir y enviar son pasos humanos a propósito: quien firma el presupuesto es el profesional, no la IA.</p>
+<h3>Las piezas y por qué cada una</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th>Por qué esta</th></tr></thead><tbody>
+<tr><td><strong>Bandeja de solicitudes</strong></td><td>Es como trabajan hoy, con una lista de chats pendientes: no hay que aprender nada nuevo</td></tr>
+<tr><td><strong>Mensaje original al lado</strong></td><td>Comprueba de un vistazo si la app entendió bien, sin volver al móvil</td></tr>
+<tr><td><strong>Lo que la app ha supuesto</strong></td><td>Si la IA inventa medidas sin decirlo, el profesional deja de fiarse; así sabe qué preguntar en la visita</td></tr>
+<tr><td><strong>Botón Corregir</strong></td><td>Cada corrección mide lo bien que entiende la app: es la métrica de calidad del MVP</td></tr>
+<tr class="hi"><td><strong>Origen del precio por gremio</strong></td><td>Tu tarifa, precio recibido o falta su precio. Un botón pide el precio al gremio con un mensaje listo para WhatsApp y otro apunta lo que contesta: reunir los precios de los otros gremios es lo que me diferencia de la competencia</td></tr>
+<tr><td><strong>Lectura con IA (Claude)</strong></td><td>Es la parte difícil y la que da el valor; un modelo ya hecho me evita entrenar nada. Lee cada mensaje con la tarifa que la empresa guarda en Mi tarifa</td></tr>
+<tr><td><strong>Artifact de Claude con base de datos</strong></td><td>0 € al mes, login incluido y sin servidor que mantener; para la versión de pago, hosting propio</td></tr>
+</tbody></table></div>
+ </section>
+ <section id="seguridad">
+  <div class="kick"><i>3</i><h2>Seguridad básica</h2></div>
+<ul class="dots"><li><strong>Login:</strong> solo entra quien tiene sesión en Claude y acceso al enlace.</li><li><strong>Cada uno ve solo lo suyo:</strong> "Mi bandeja privada" se guarda aparte por usuario; ni el dueño de la app puede leerla.</li><li><strong>La demo no se puede estropear:</strong> todos la leen, solo yo escribo. Lo he comprobado con permisos de colaborador y la escritura se rechaza. Los demás corrigen en modo prueba, sin guardar.</li><li><strong>Llaves fuera del código:</strong> no hay ninguna clave en el código; la IA va por la cuenta de quien la usa.</li><li><strong>El texto del cliente se muestra como texto,</strong> nunca como código.</li></ul>
+ </section>
+ <section id="datos">
+  <div class="kick"><i>4</i><h2>Datos de ejemplo</h2></div>
+<p>Seis solicitudes inventadas pero realistas: baño, cocina, armario a medida, portal de comunidad, suelo laminado y ventanas.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Qué</th><th>De dónde sale</th></tr></thead><tbody>
+<tr><td>Forma de pedir</td><td>Las conversaciones con el carpintero y el albañil: WhatsApp, sin medidas exactas y con varios gremios en un mensaje</td></tr>
+<tr><td>Clientes y mensajes</td><td>Inventados para la demo</td></tr>
+<tr><td>Precios</td><td>Mi tarifa de referencia, estimada y sin fuente oficial; cada empresa pondrá la suya en el piloto</td></tr>
+<tr><td>Dos ya corregidas</td><td>Errores típicos de la IA: no sumó los 8 m² del pasillo y olvidó desmontar las puertas viejas</td></tr>
+</tbody></table></div>
+ </section>
+ <section id="proximos">
+  <div class="kick"><i>5</i><h2>Lo que falta y próximos pasos</h2></div>
+<ol class="steps"><li><strong>Hecho:</strong> pedir el precio al gremio desde la app y apuntar lo que contesta.</li><li><strong>Hecho:</strong> tarifa propia de cada empresa, que usa la IA.</li><li>Entrada directa desde WhatsApp, sin pegar el mensaje.</li><li>Presupuesto en PDF con el logo de la empresa.</li><li>Piloto de un mes con una empresa de reformas, midiendo cuántas partidas corrige por presupuesto.</li></ol>
+ </section>
+
+ <section id="cierre"><footer>Myreform · Fase 4 · Agustín · 31 de diciembre de 2026</footer></section>
+ </main>
+</div>
+</div>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const S=[["mvp","El MVP"],["mapa","Mi mapa"],["seguridad","Seguridad"],["datos","Datos de ejemplo"],["proximos","Próximos pasos"]];
+const stops=document.getElementById('stops'),rail=document.getElementById('rail'),fill=document.getElementById('fill');
+stops.innerHTML=S.map((s,i)=>`<a href="#${s[0]}"><i>${i+1}</i>${s[1]}</a>`).join('');
+rail.insertAdjacentHTML('beforeend',S.map((s,i)=>`<li><a href="#${s[0]}" data-i="${i}"><i>${i+1}</i>${s[1]}</a></li>`).join(''));
+const railLinks=[...rail.querySelectorAll('a')];
+const svg=document.getElementById('rs'),box=document.getElementById('route');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heights=[0.6, 0.8, 1, 1.15, 1.3];
+const segs=[1, 1.1, 1, 1.2, 1, 1.2];
+let geo=null,cur=-1,prog=0;
+const draw=()=>{
+ const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+ const pts=[[0,0]];let dir=1;
+ segs.forEach(l=>{const p=pts[pts.length-1];pts.push([p[0]+l,p[1]+dir*l*.5]);dir=-dir});
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+ const narrow=W<520;
+ const top=narrow?70:80,pad=narrow?26:48;
+ const k=Math.min((W-pad*2)/(maxx-minx),(H-top-30)/((maxy-miny)||1)*1.2);
+ const ox=(W-(maxx-minx)*k)/2-minx*k,oy=top+((H-top-30)-(maxy-miny)*k)/2-miny*k;
+ const P=pts.map(p=>[p[0]*k+ox,p[1]*k+oy]);
+ const a=Math.max(14,Math.min(40,k*.2)),hU=Math.max(26,Math.min(80,k*.36));
+ let g='';
+ const gs=k*.5;
+ for(let i=-30;i<=30;i++){const x=ox+i*gs*2;g+=`<line x1="${x}" y1="${oy-H}" x2="${x+H*2}" y2="${oy+H}"/><line x1="${x}" y1="${oy-H}" x2="${x-H*2}" y2="${oy+H}"/>`}
+ const road=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ let blocks='';
+ P.slice(1,S.length+1).forEach((p,i)=>{
+  const h=hU*heights[i],x=p[0],y=p[1];
+  const top=`${x},${y-h-a*.5} ${x+a},${y-h} ${x},${y-h+a*.5} ${x-a},${y-h}`;
+  const left=`${x-a},${y-h} ${x},${y-h+a*.5} ${x},${y+a*.5} ${x-a},${y}`;
+  const right=`${x+a},${y-h} ${x},${y-h+a*.5} ${x},${y+a*.5} ${x+a},${y}`;
+  blocks+=`<g class="blk" data-i="${i}" style="cursor:pointer"><polygon points="${x-a*1.1},${y+a*.2} ${x+a*1.6},${y+a*.2+a*.4} ${x+a*.5},${y+a*.95} ${x-a*.3},${y+a*.6}" fill="#0b1f63" opacity=".35"/><polygon points="${left}" fill="#c9cfdd"/><polygon points="${right}" fill="#93a0c4"/><polygon class="tp" points="${top}" fill="var(--plaster)" stroke="#fff" stroke-width="1"/><circle cx="${x}" cy="${y-h-a*.5-22}" r="15" fill="#fff"/><text x="${x}" y="${y-h-a*.5-17}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="15" fill="#15171c">${i+1}</text><line x1="${x}" y1="${y-h-a*.5-7}" x2="${x}" y2="${y-h-a*.5}" stroke="#fff" stroke-width="2"/></g>`;
+ });
+ svg.innerHTML=`<defs><clipPath id="cp"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#cp)" stroke="rgba(255,255,255,.08)" stroke-width="1">${g}</g>
+ <path d="${road}" fill="none" stroke="#0e2a85" stroke-width="${a*1.25}" stroke-linejoin="round" stroke-linecap="round" transform="translate(0,${a*.35})" opacity=".55"/>
+ <path d="${road}" fill="none" stroke="#e9ecf5" stroke-width="${a*1.1}" stroke-linejoin="round" stroke-linecap="round"/>
+ <path id="rp" d="${road}" fill="none" stroke="var(--yel)" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round"/>
+ <path id="done" d="${road}" fill="none" stroke="var(--yel)" stroke-width="${Math.max(5,a*.32)}" stroke-linecap="round" stroke-linejoin="round"/>
+ ${blocks}
+ <g id="pin"><ellipse cx="0" cy="2" rx="12" ry="5" fill="#0b1f63" opacity=".4"/><path d="M0 0 C-12 -14 -12 -30 0 -30 C12 -30 12 -14 0 0Z" fill="var(--yel)" stroke="#15171c" stroke-width="2"/><circle cx="0" cy="-20" r="4.5" fill="#15171c"/></g>`;
+ const rp=svg.querySelector('#rp'),len=rp.getTotalLength();
+ const at=[0];let acc=0;const tot=segs.reduce((s,v)=>s+v,0);
+ segs.forEach(v=>{acc+=v;at.push(acc/tot*len)});
+ geo={rp,len,at,done:svg.querySelector('#done'),pin:svg.querySelector('#pin'),blks:[...svg.querySelectorAll('.blk')]};
+ geo.done.style.strokeDasharray=len;
+ geo.blks.forEach(b=>b.addEventListener('click',()=>document.getElementById(S[+b.dataset.i][0]).scrollIntoView()));
+ cur=-1;update();
+};
+const secs=S.map(s=>document.getElementById(s[0]));
+const update=()=>{
+ const vh=innerHeight,mid=vh*.4;
+ let idx=-1,f=0;
+ secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<=mid){idx=i;f=Math.min(1,(mid-r.top)/Math.max(1,r.height))}});
+ const L=geo?geo.at:null;
+ if(geo){
+  let d;
+  if(idx<0)d=0;else{const a0=L[idx+1],a1=L[Math.min(idx+2,L.length-1)];d=a0+(a1-a0)*(idx<S.length-1?f:0)}
+  const p=geo.rp.getPointAtLength(d);
+  geo.pin.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+  geo.done.style.strokeDashoffset=geo.len-d;
+  geo.blks.forEach((b,i)=>b.querySelector('.tp').setAttribute('fill',i<idx?'#ffe98a':i===idx?'#ffd23f':'#f5f3ee'));
+ }
+ railLinks.forEach((a,i)=>{a.classList.toggle('on',i<=idx);a.classList.toggle('now',i===idx)});
+ if(railLinks.length){const lis=rail.querySelectorAll('li');if(idx>=0){const li=lis[idx];fill.style.height=(li.offsetTop+15-14+(idx<S.length-1?f*li.offsetHeight:0))+'px'}else fill.style.height='0px'}
+};
+const ro=new ResizeObserver(draw);ro.observe(box);
+let tick=false;
+addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;update()})},{passive:true});
+if(reduce&&geo)update();
+}
+</script>
+</body>
+</html>
